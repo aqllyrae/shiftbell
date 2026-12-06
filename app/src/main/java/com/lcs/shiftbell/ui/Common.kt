@@ -68,12 +68,17 @@ fun Dot(color: Color, size: Int = 8) {
     )
 }
 
+/**
+ * 注意参数顺序：onClick 必须放在最后。
+ * Kotlin 的尾随 lambda 只绑定最后一个参数，若 modifier 在后面，
+ * `ModeChip(a, b) { ... }` 这种写法会把 lambda 错当成 modifier。
+ */
 @Composable
 fun ModeChip(
     mode: SoundMode,
     selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
 ) {
     val accent = when (mode) {
         SoundMode.NORMAL -> Palette.Jade
