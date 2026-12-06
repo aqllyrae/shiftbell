@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -434,7 +436,9 @@ private fun DayCell(
 
     Column(
         modifier = modifier
-            .height(58.dp)
+            // 高度要留够：系统字体放大后，日期 + 休/色条的叠加会超出，
+            // 因此这里比视觉需求略高，并把内边距收紧
+            .height(64.dp)
             .clip(RoundedCornerShape(11.dp))
             .background(
                 when {
@@ -453,21 +457,24 @@ private fun DayCell(
                 RoundedCornerShape(11.dp)
             )
             .clickable { onClick() }
-            .padding(vertical = 6.dp),
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = date.dayOfMonth.toString(),
-            style = MonoStyle,
-            fontSize = 14.sp,
+            style = MonoStyle.copy(
+                fontSize = 14.sp,
+                lineHeight = 16.sp,
+                platformStyle = PlatformTextStyle(includeFontPadding = false)
+            ),
             color = when {
                 isToday -> Palette.Amber
                 !inMonth -> Palette.TextFaint.copy(alpha = 0.5f)
                 else -> Palette.TextPrimary
             }
         )
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(4.dp))
         if (accent != null && inMonth) {
             Box(
                 Modifier
@@ -477,7 +484,15 @@ private fun DayCell(
                     .background(accent)
             )
         } else if (inMonth) {
-            Text("休", fontSize = 9.sp, color = Palette.TextFaint)
+            Text(
+                "休",
+                style = TextStyle(
+                    fontSize = 9.sp,
+                    lineHeight = 11.sp,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false)
+                ),
+                color = Palette.TextFaint
+            )
         }
     }
 }
