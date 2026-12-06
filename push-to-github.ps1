@@ -122,28 +122,39 @@ Write-Host ("  提交数: " + $countRes.Output + "   分支: " + $branchRes.Outp
 $existingRes = Invoke-Native "git" @("remote", "get-url", "origin")
 $existingUrl = if ($existingRes.Code -eq 0) { $existingRes.Output.Trim() } else { "" }
 
-if (-not $RepoUrl -and $existingUrl) {
-    $RepoUrl = $existingUrl
-    Write-Host ""
-    Write-Host ("  已配置仓库: " + $RepoUrl) -ForegroundColor Green
-    Write-Host "  直接推送（如需换仓库，请删掉工程里的 .git 后重新运行）" -ForegroundColor DarkGray
-} elseif (-not $RepoUrl) {
-    Write-Host ""
-    Write-Host "  尚未配置仓库。接下来会打开浏览器，请新建一个仓库：" -ForegroundColor Yellow
-    Write-Host "    - 名字随意，例如 shiftbell"
-    Write-Host "    - Public / Private 都可以"
-    Write-Host "    - 关键：不要勾选 Add a README / .gitignore / license" -ForegroundColor Yellow
-    Write-Host "      仓库必须是完全空的，否则推送会冲突" -ForegroundColor Yellow
-    Write-Host ""
-    Read-Host "  按回车打开 GitHub 新建仓库页面"
-    if (-not $NoBrowser) {
-        try { Start-Process "https://github.com/new" } catch { }
+if (-not $RepoUrl) {
+    if ($existingUrl) {
+        Write-Host ""
+        Write-Host ("  已配置仓库: " + $existingUrl) -ForegroundColor Green
+        Write-Host ""
+        $typed = Read-Host "  直接回车沿用它；或粘贴另一个仓库地址后回车"
+        if ($null -eq $typed) { $typed = "" }
+        $typed = $typed.Trim().Trim('"').Trim("'")
+        if ($typed -ne "") {
+            $RepoUrl = $typed
+            Write-Host ("  改用新地址: " + $RepoUrl) -ForegroundColor Cyan
+        } else {
+            $RepoUrl = $existingUrl
+            Write-Host "  沿用已配置地址" -ForegroundColor DarkGray
+        }
+    } else {
+        Write-Host ""
+        Write-Host "  尚未配置仓库。接下来会打开浏览器，请新建一个仓库：" -ForegroundColor Yellow
+        Write-Host "    - 名字随意，例如 shiftbell"
+        Write-Host "    - Public / Private 都可以"
+        Write-Host "    - 关键：不要勾选 Add a README / .gitignore / license" -ForegroundColor Yellow
+        Write-Host "      仓库必须是完全空的，否则推送会冲突" -ForegroundColor Yellow
+        Write-Host ""
+        Read-Host "  按回车打开 GitHub 新建仓库页面"
+        if (-not $NoBrowser) {
+            try { Start-Process "https://github.com/new" } catch { }
+        }
+        Write-Host ""
+        Write-Host "  建好后复制仓库地址，长这样：" -ForegroundColor Yellow
+        Write-Host "    https://github.com/你的用户名/shiftbell.git"
+        Write-Host ""
+        $RepoUrl = Read-Host "  粘贴仓库地址后按回车"
     }
-    Write-Host ""
-    Write-Host "  建好后复制仓库地址，长这样：" -ForegroundColor Yellow
-    Write-Host "    https://github.com/你的用户名/shiftbell.git"
-    Write-Host ""
-    $RepoUrl = Read-Host "  粘贴仓库地址后按回车"
 }
 
 $RepoUrl = $RepoUrl.Trim().Trim('"').Trim("'")
