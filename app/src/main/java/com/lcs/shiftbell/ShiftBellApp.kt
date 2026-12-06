@@ -44,27 +44,36 @@ class ShiftBellApp : Application() {
     }
 }
 
-/** 安全取得 core；在极少数进程重建异常时不让广播崩掉 */
-fun Context.shiftBellCoreOrNull(): ShiftBellCore? =
-    (applicationContext as? ShiftBellApp)?.core
-
 /**
- * 后台执行工具：BroadcastReceiver 的 onReceive 必须在数秒内返回，
- * 但改铃声与读写 SQLite 需要一点时间，因此统一走 goAsync + 工作线程。
+ * 广播接收器基类。
+ *
+ * goAsync() 是 BroadcastReceiver 的 protected 成员，扩展函数够不到它
+ * （扩展函数不是子类，只能访问 public / internal），所以这里用继承实现，
+ * 而不是写成 BroadcastReceiver 的扩展函数。
+ *
+ * 作用：onReceive 必须在数秒内返回，但改铃声与读写 SQLite 需要一点时间，
+ * 因此统一走 goAsync + 工作线程，处理完再 finish。
  */
-fun BroadcastReceiver.runAsync(context: Context, block: (ShiftBellCore) -> Unit) {
-    val core = context.shiftBellCoreOrNull() ?: return
-    val pending = goAsync()
-    Thread {
-        try {
-            block(core)
-        } catch (e: Exception) {
-            Log.e("ShiftBell/Async", "后台处理失败", e)
-        } finally {
-            runCatching { pending.finish() }
+abstract class BaseReceiver : BroadcastReceiver() {
+
+    protected fun runInBackground(context: Context, block: (ShiftBellCore) -> Unit) {
+        val core = (context.applicationContext as? ShiftBellApp)?.core ?: return
+        val pending = goAsync()
+        Thread {
+            try {
+                block(core)
+            } catch (e: Exception) {
+                Log.e(TAG, "后台处理失败", e)
+            } finally {
+                runCatching { pending.finish() }
+            }
+        }.apply {
+            name = "shiftbell-worker"
+            start()
         }
-    }.apply {
-        name = "shiftbell-worker"
-        start()
+    }
+
+    companion object {
+        private const val TAG = "ShiftBell/Receiver"
     }
 }
