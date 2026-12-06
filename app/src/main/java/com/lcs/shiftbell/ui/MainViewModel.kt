@@ -70,7 +70,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         toast = null
     }
 
-    private fun setToast(msg: String?) {
+    private fun showToast(msg: String?) {
         toast = msg
     }
 
@@ -117,7 +117,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 core.reconcile()
             }
             refresh()
-            setToast("周期已对齐到今天")
+            showToast("周期已对齐到今天")
         }
     }
 
@@ -166,7 +166,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 core.replan()
             }
             refresh()
-            setToast("已保存「${shift.name}」")
+            showToast("已保存「${shift.name}」")
         }
     }
 
@@ -183,7 +183,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun saveRotation(anchor: LocalDate, cycle: List<Long>, enabled: Boolean, name: String) {
         if (cycle.isEmpty()) {
-            setToast("周期至少要有一天")
+            showToast("周期至少要有一天")
             return
         }
         viewModelScope.launch {
@@ -204,7 +204,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 core.replan()
             }
             refresh()
-            setToast(if (enabled) "轮班规则已启用" else "轮班规则已停用")
+            showToast(if (enabled) "轮班规则已启用" else "轮班规则已停用")
         }
     }
 
@@ -251,7 +251,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             lastResult = result
             refresh()
-            setToast(
+            showToast(
                 when {
                     result == null -> "当前无排班生效，已按设置恢复"
                     result.fullyApplied -> "已切到 ${result.target.label}"
@@ -281,7 +281,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setupPrivileges() {
         viewModelScope.launch {
             val report = withContext(Dispatchers.IO) { core.setupPrivileges() }
-            setToast(report.summary)
+            showToast(report.summary)
             refresh()
         }
     }
