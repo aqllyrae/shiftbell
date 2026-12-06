@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,11 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -41,8 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lcs.shiftbell.core.CoreState
@@ -57,6 +57,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 
+private val WEEKDAY_LABELS = listOf("日", "一", "二", "三", "四", "五", "六")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarPage(vm: MainViewModel) {
@@ -66,13 +68,13 @@ fun CalendarPage(vm: MainViewModel) {
 
     val byDate = remember(days) { days.associateBy { it.date } }
     val gridStart = remember(anchor) { MainViewModel.gridStart(anchor) }
-    val rows = (0 until 6).map { r -> (0 until 7).map { c -> gridStart.plusDays((r * 7 + c).toLong()) } }
+    val rows = (0 until 6).map { r ->
+        (0 until 7).map { c -> gridStart.plusDays((r * 7 + c).toLong()) }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp
-        ),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // 对齐提示必须出现在第一屏最上方：默认假定"今天=第1天"很可能是错的，
@@ -93,40 +95,61 @@ fun CalendarPage(vm: MainViewModel) {
             )
         }
 
+        // 日历整体收进一张卡片，格子里直接写班次名，替代原来的细色条
         item {
-            Row(Modifier.fillMaxWidth()) {
-                listOf("一", "二", "三", "四", "五", "六", "日").forEach { w ->
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        Text(w, fontSize = 11.sp, color = Palette.TextFaint)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Palette.Surface)
+                    .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(18.dp))
+                    .padding(horizontal = 6.dp, vertical = 12.dp)
+            ) {
+                Row(Modifier.fillMaxWidth()) {
+                    WEEKDAY_LABELS.forEachIndexed { index, w ->
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = w,
+                                fontSize = 11.sp,
+                                color = if (index == 0 || index == 6) {
+                                    Palette.TextFaint
+                                } else {
+                                    Palette.TextSecondary
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    rows.forEach { week ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            week.forEach { date ->
+                                DayCell(
+                                    date = date,
+                                    resolved = byDate[date],
+                                    inMonth = YearMonth.from(date) == YearMonth.from(anchor),
+                                    isToday = date == LocalDate.now(),
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { editing = date }
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
 
-        items(rows) { week ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                week.forEach { date ->
-                    val resolved = byDate[date]
-                    DayCell(
-                        date = date,
-                        resolved = resolved,
-                        inMonth = YearMonth.from(date) == YearMonth.from(anchor),
-                        isToday = date == LocalDate.now(),
-                        modifier = Modifier.weight(1f),
-                        onClick = { editing = date }
-                    )
-                }
-            }
-        }
-
-        item { Legend(vm.shifts) }
-
         item {
             Text(
                 "点击任意日期可单独改班或标记休息",
                 fontSize = 11.sp,
-                color = Palette.TextFaint,
-                modifier = Modifier.padding(top = 2.dp)
+                color = Palette.TextFaint
             )
         }
     }
@@ -260,11 +283,7 @@ private fun StatusCard(state: CoreState?, now: Instant) {
             .clip(RoundedCornerShape(22.dp))
             .background(
                 Brush.linearGradient(
-                    listOf(
-                        accent.copy(alpha = 0.22f),
-                        Palette.Surface,
-                        Palette.Surface
-                    )
+                    listOf(accent.copy(alpha = 0.22f), Palette.Surface, Palette.Surface)
                 )
             )
             .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
@@ -422,6 +441,10 @@ private fun MonthHeader(
     }
 }
 
+/**
+ * 日期格子：上面日期数字，下面班次名标签。
+ * 用文字标签而不是细色条 —— 色条必须对照图例才知道含义，标签一眼就懂。
+ */
 @Composable
 private fun DayCell(
     date: LocalDate,
@@ -432,86 +455,58 @@ private fun DayCell(
     onClick: () -> Unit
 ) {
     val shift = resolved?.shift
-    val accent = shift?.let { Color(it.color) }
+    val accent = shift?.let { Color(it.color) } ?: Palette.TextFaint
+    val label = shift?.name ?: "休"
+
+    val fade = if (inMonth) 1f else 0.35f
 
     Column(
         modifier = modifier
-            // 高度要留够：系统字体放大后，日期 + 休/色条的叠加会超出，
-            // 因此这里比视觉需求略高，并把内边距收紧
-            .height(64.dp)
-            .clip(RoundedCornerShape(11.dp))
+            .height(74.dp)
+            .clip(RoundedCornerShape(10.dp))
             .background(
-                when {
-                    isToday -> Palette.Amber.copy(alpha = 0.10f)
-                    shift != null && inMonth -> Palette.Surface
-                    else -> Color.Transparent
-                }
+                if (isToday) Palette.Amber.copy(alpha = 0.10f) else Color.Transparent
             )
             .border(
-                1.dp,
-                when {
-                    isToday -> Palette.Amber.copy(alpha = 0.7f)
-                    shift != null && inMonth -> Palette.SurfaceLine
-                    else -> Color.Transparent
-                },
-                RoundedCornerShape(11.dp)
+                if (isToday) 1.5.dp else 0.dp,
+                if (isToday) Palette.Amber.copy(alpha = 0.8f) else Color.Transparent,
+                RoundedCornerShape(10.dp)
             )
             .clickable { onClick() }
-            .padding(vertical = 4.dp),
+            .padding(vertical = 5.dp, horizontal = 1.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = date.dayOfMonth.toString(),
             style = MonoStyle.copy(
-                fontSize = 14.sp,
-                lineHeight = 16.sp,
+                fontSize = 15.sp,
+                lineHeight = 17.sp,
                 platformStyle = PlatformTextStyle(includeFontPadding = false)
             ),
             color = when {
                 isToday -> Palette.Amber
-                !inMonth -> Palette.TextFaint.copy(alpha = 0.5f)
+                !inMonth -> Palette.TextFaint.copy(alpha = 0.4f)
                 else -> Palette.TextPrimary
             }
         )
-        Spacer(Modifier.height(4.dp))
-        if (accent != null && inMonth) {
-            Box(
-                Modifier
-                    .width(18.dp)
-                    .height(3.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(accent)
-            )
-        } else if (inMonth) {
-            Text(
-                "休",
-                style = TextStyle(
-                    fontSize = 9.sp,
-                    lineHeight = 11.sp,
-                    platformStyle = PlatformTextStyle(includeFontPadding = false)
-                ),
-                color = Palette.TextFaint
-            )
-        }
-    }
-}
 
-@Composable
-private fun Legend(shifts: List<ShiftType>) {
-    if (shifts.isEmpty()) return
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        shifts.take(5).forEach { s ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Dot(Color(s.color), 6)
-                Spacer(Modifier.width(4.dp))
-                Text(s.name, fontSize = 11.sp, color = Palette.TextSecondary)
-            }
+        Spacer(Modifier.height(4.dp))
+
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(5.dp))
+                .background(accent.copy(alpha = 0.18f * fade))
+                .padding(horizontal = 4.dp, vertical = 2.dp)
+        ) {
+            Text(
+                text = label,
+                fontSize = 9.sp,
+                lineHeight = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = if (inMonth) accent else accent.copy(alpha = 0.55f)
+            )
         }
     }
 }

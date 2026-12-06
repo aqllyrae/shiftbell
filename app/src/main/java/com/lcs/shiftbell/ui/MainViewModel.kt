@@ -299,9 +299,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        /**
+         * 月历首行起始日。以周日为一周起始（与国内日历习惯一致）：
+         * DayOfWeek.SUNDAY.value == 7，取模后为 0，正好排在第一列。
+         */
         fun gridStart(month: LocalDate): LocalDate {
             val first = month.withDayOfMonth(1)
-            return first.minusDays((first.dayOfWeek.value - 1).toLong())
+            return first.minusDays((first.dayOfWeek.value % 7).toLong())
         }
     }
 }
