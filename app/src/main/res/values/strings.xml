@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">排班铃声</string>
+
+    <string name="channel_mode_name">模式切换提醒</string>
+    <string name="channel_mode_desc">在上下班切换声音模式时给出无声提示</string>
+
+    <string name="phase_pre_work">即将上班</string>
+    <string name="phase_working">上班中</string>
+    <string name="phase_quiet_tail">补觉静音中</string>
+    <string name="phase_free">休息中</string>
+
+    <string name="mode_normal">响铃</string>
+    <string name="mode_vibrate">震动</string>
+    <string name="mode_silent">静音</string>
+
+    <string name="notif_applied_title">%1$s · 已自动切换</string>
+    <string name="notif_applied_body">当前声音模式：%1$s</string>
+    <string name="notif_partial_title">%1$s · 部分生效</string>
+    <string name="notif_partial_body">未能完整切换为「%1$s」，请检查免打扰访问权限</string>
+</resources>
