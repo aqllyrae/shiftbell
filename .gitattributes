@@ -1,0 +1,7 @@
+# 仓库内统一用 LF，避免 Windows 检出 CRLF 后脚本/YAML 出现意外行为
+* text=auto eol=lf
+
+# Windows 批处理与 PowerShell 脚本保留 CRLF，兼容系统自带解释器
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
