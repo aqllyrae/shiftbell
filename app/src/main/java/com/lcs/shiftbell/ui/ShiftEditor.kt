@@ -229,10 +229,6 @@ fun ShiftEditor(
             )
 
             Spacer(Modifier.height(18.dp))
-            // 下班时刻在一天中的分钟数，用于把"静音时长"换算成"静音到几点"
-            val exitClock = endMin
-            fun restoreClockOf(tailMin: Int): Int =
-                (((exitClock + tailMin) % 1440) + 1440) % 1440
 
             Row(
                 Modifier.fillMaxWidth(),
@@ -241,7 +237,7 @@ fun ShiftEditor(
             ) {
                 SectionLabel("下班后继续保持安静")
                 Text(
-                    text = if (tail == 0) "立即恢复" else "静音至 ${clockOfMinutes(restoreClockOf(tail))}",
+                    text = if (tail == 0) "立即恢复" else tailLabel(tail),
                     style = MonoStyle,
                     fontSize = 13.sp,
                     color = if (tail == 0) Palette.TextFaint else Palette.Jade
@@ -259,33 +255,47 @@ fun ShiftEditor(
                     }
                 }
                 TinyChoice(
-                    text = "精确设置",
+                    text = "自定义时长",
                     selected = showCustom
                 ) { showCustom = !showCustom }
             }
 
             if (showCustom) {
                 Spacer(Modifier.height(12.dp))
-                val rc = restoreClockOf(tail)
-                TimeSelector("静音结束时刻", rc / 60, rc % 60) { h, m ->
-                    val target = h * 60 + m
-                    // 用 >= ：结束时刻等于下班时刻时应为 0（立即恢复），
-                    // 用 > 会算成 24 小时静音
-                    tail = if (target >= exitClock) {
-                        target - exitClock
-                    } else {
-                        target + 1440 - exitClock
+                val tailHour = tail / 60
+                val tailMinute = tail % 60
+
+                SectionLabel("小时")
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    (0..12).forEach { h ->
+                        TinyChoice(text = "${h}h", selected = tailHour == h) {
+                            tail = h * 60 + tailMinute
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+                SectionLabel("分钟")
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    (0..55 step 5).forEach { m ->
+                        TinyChoice(text = "${m}分", selected = tailMinute == m) {
+                            tail = tailHour * 60 + m
+                        }
                     }
                 }
             }
 
             Spacer(Modifier.height(6.dp))
             Text(
-                if (showCustom) {
-                    "直接选你希望恢复响铃的时刻，适合补觉时间不固定的情况"
-                } else {
-                    "夜班下班后要补觉时特别有用；要精确到几点请点「精确设置」"
-                },
+                "下班后先静音这么久再恢复响铃，夜班补觉用。需要更细的档位点「自定义时长」",
                 fontSize = 11.sp,
                 color = Palette.TextFaint
             )
