@@ -49,8 +49,6 @@ private val PRESET_COLORS = listOf(
     0xFF9C7BD1, 0xFF4FA8B0, 0xFFC9A227, 0xFF7A8890
 ).map { it.toInt() }
 
-private val TAIL_OPTIONS = listOf(0, 30, 60, 120, 180, 240, 360, 480, 600, 720)
-
 private val LEAD_OPTIONS = listOf(0, 10, 15, 30, 60)
 
 private fun tailLabel(minutes: Int): String = when {
@@ -82,7 +80,6 @@ fun ShiftEditor(
     var dnd by remember { mutableStateOf(original.dndDuringWork) }
     var tail by remember { mutableIntStateOf(original.quietTailMin) }
     var lead by remember { mutableIntStateOf(original.leadMin) }
-    var showCustom by remember { mutableStateOf(false) }
 
     val startH = startMin / 60
     val startM = startMin % 60
@@ -243,59 +240,41 @@ fun ShiftEditor(
                     color = if (tail == 0) Palette.TextFaint else Palette.Jade
                 )
             }
-            Spacer(Modifier.height(8.dp))
+
+            Spacer(Modifier.height(10.dp))
+            val tailHour = tail / 60
+            val tailMinute = tail % 60
+
+            SectionLabel("小时")
+            Spacer(Modifier.height(6.dp))
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                TAIL_OPTIONS.forEach { opt ->
-                    TinyChoice(text = tailLabel(opt), selected = tail == opt && !showCustom) {
-                        tail = opt
-                        showCustom = false
+                (0..12).forEach { h ->
+                    TinyChoice(text = "${h}h", selected = tailHour == h) {
+                        tail = h * 60 + tailMinute
                     }
                 }
-                TinyChoice(
-                    text = "自定义时长",
-                    selected = showCustom
-                ) { showCustom = !showCustom }
             }
 
-            if (showCustom) {
-                Spacer(Modifier.height(12.dp))
-                val tailHour = tail / 60
-                val tailMinute = tail % 60
-
-                SectionLabel("小时")
-                Spacer(Modifier.height(6.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    (0..12).forEach { h ->
-                        TinyChoice(text = "${h}h", selected = tailHour == h) {
-                            tail = h * 60 + tailMinute
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                SectionLabel("分钟")
-                Spacer(Modifier.height(6.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    (0..55 step 5).forEach { m ->
-                        TinyChoice(text = "${m}分", selected = tailMinute == m) {
-                            tail = tailHour * 60 + m
-                        }
+            Spacer(Modifier.height(10.dp))
+            SectionLabel("分钟")
+            Spacer(Modifier.height(6.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                (0..55 step 5).forEach { m ->
+                    TinyChoice(text = "${m}分", selected = tailMinute == m) {
+                        tail = tailHour * 60 + m
                     }
                 }
             }
 
             Spacer(Modifier.height(6.dp))
             Text(
-                "下班后先静音这么久再恢复响铃，夜班补觉用。需要更细的档位点「自定义时长」",
+                "下班后先静音这么久再恢复响铃，夜班补觉用。设 0 小时 0 分即下班立刻恢复",
                 fontSize = 11.sp,
                 color = Palette.TextFaint
             )
