@@ -269,8 +269,9 @@ fun ShiftEditor(
                 val rc = restoreClockOf(tail)
                 TimeSelector("静音结束时刻", rc / 60, rc % 60) { h, m ->
                     val target = h * 60 + m
-                    // 换算成"下班后持续多久"：结束时刻早于下班时刻则视为次日
-                    tail = if (target > exitClock) {
+                    // 用 >= ：结束时刻等于下班时刻时应为 0（立即恢复），
+                    // 用 > 会算成 24 小时静音
+                    tail = if (target >= exitClock) {
                         target - exitClock
                     } else {
                         target + 1440 - exitClock
