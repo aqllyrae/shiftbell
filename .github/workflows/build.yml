@@ -1,10 +1,9 @@
 name: Build Debug APK
 
-# 用途：不想在本机装工具链时，把这个工程推到 GitHub，
-# 由 GitHub 的服务器编译出 APK，再下载装到手机上。
-#
 # 触发方式：仓库页面 -> Actions 标签 -> Build Debug APK -> Run workflow
-# 编译完成后在该次运行的 Artifacts 里下载 shiftbell-debug-apk.zip
+# 或直接 push 到 main 自动触发。编译完成后在该次运行的 Artifacts 里下载。
+
+run-name: 构建 APK
 
 on:
   workflow_dispatch:
@@ -13,7 +12,11 @@ on:
 
 jobs:
   build:
+    # GitHub 的 ubuntu runner 已预装 Android SDK 与 cmdline-tools，
+    # 因此不再使用 android-actions/setup-android —— 它反而是本工作流里
+    # 唯一的失败点（实测在 Set up Android SDK 步骤报错退出）。
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout
@@ -25,18 +28,44 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept SDK licenses
+      - name: Install Android SDK components
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          set -e
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT}"
+
+          # 预装的 cmdline-tools 目录名各版本不同，取第一个可用的 sdkmanager
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -z "$SDKM" ]; then
+            SDKM=$(command -v sdkmanager || true)
+          fi
+          echo "sdkmanager = $SDKM"
+          if [ -z "$SDKM" ]; then
+            echo "未找到 sdkmanager，列出 SDK 目录排查："
+            ls -la "$ANDROID_HOME" || true
+            ls -la "$ANDROID_HOME/cmdline-tools" || true
+            exit 1
+          fi
+
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+          echo "installed platforms:"
+          ls "$ANDROID_HOME/platforms" || true
+          echo "installed build-tools:"
+          ls "$ANDROID_HOME/build-tools" || true
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      - name: Show environment
+        run: |
+          java -version
+          gradle --version
+          echo "JAVA_HOME=$JAVA_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
 
       - name: Build debug APK
         run: gradle --no-daemon --console=plain assembleDebug
