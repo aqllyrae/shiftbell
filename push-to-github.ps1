@@ -117,10 +117,19 @@ $countRes = Invoke-Native "git" @("rev-list", "--count", "HEAD")
 $branchRes = Invoke-Native "git" @("branch", "--show-current")
 Write-Host ("  提交数: " + $countRes.Output + "   分支: " + $branchRes.Output) -ForegroundColor Green
 
-# ---------- 2. 取得仓库地址 ----------
-if (-not $RepoUrl) {
+# ---------- 2. 确定目标仓库 ----------
+# 已经配置过 origin 就直接沿用，不再重复询问建库，日常更新只应该是"一条推送"
+$existingRes = Invoke-Native "git" @("remote", "get-url", "origin")
+$existingUrl = if ($existingRes.Code -eq 0) { $existingRes.Output.Trim() } else { "" }
+
+if (-not $RepoUrl -and $existingUrl) {
+    $RepoUrl = $existingUrl
     Write-Host ""
-    Write-Host "  接下来会打开浏览器，请新建一个仓库：" -ForegroundColor Yellow
+    Write-Host ("  已配置仓库: " + $RepoUrl) -ForegroundColor Green
+    Write-Host "  直接推送（如需换仓库，请删掉工程里的 .git 后重新运行）" -ForegroundColor DarkGray
+} elseif (-not $RepoUrl) {
+    Write-Host ""
+    Write-Host "  尚未配置仓库。接下来会打开浏览器，请新建一个仓库：" -ForegroundColor Yellow
     Write-Host "    - 名字随意，例如 shiftbell"
     Write-Host "    - Public / Private 都可以"
     Write-Host "    - 关键：不要勾选 Add a README / .gitignore / license" -ForegroundColor Yellow
@@ -155,12 +164,16 @@ Write-Host ""
 Write-Host ("  目标仓库: " + $RepoUrl) -ForegroundColor Green
 
 # ---------- 3. 配置 remote ----------
-$null = Invoke-Native "git" @("remote", "remove", "origin")
-$add = Invoke-Native "git" @("remote", "add", "origin", $RepoUrl)
-if ($add.Code -ne 0) {
-    Write-Bad ("设置 remote 失败：" + $add.Output)
+if ($existingUrl -ne $RepoUrl -or $existingUrl -eq "") {
+    $null = Invoke-Native "git" @("remote", "remove", "origin")
+    $add = Invoke-Native "git" @("remote", "add", "origin", $RepoUrl)
+    if ($add.Code -ne 0) {
+        Write-Bad ("设置 remote 失败：" + $add.Output)
+    }
+    Write-Host "  remote 已设置" -ForegroundColor Green
+} else {
+    Write-Host "  remote 未变动" -ForegroundColor DarkGray
 }
-Write-Host "  remote 已设置" -ForegroundColor Green
 
 # ---------- 4. 推送 ----------
 if ($branchRes.Output -ne "main") {
