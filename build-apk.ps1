@@ -41,8 +41,14 @@ function Get-File([string]$url, [string]$dest) {
     }
     $leaf = Split-Path $dest -Leaf
     Write-Host ("    downloading " + $leaf + " ...")
-    & curl.exe -L --fail --retry 3 --retry-delay 2 -o $dest $url
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $dest)) {
+    # curl 的进度与错误都走 stderr，在 Stop 策略下会被当成致命错误中断脚本，
+    # 因此这里临时降级，只以退出码判断成败
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    & curl.exe -L -sS --fail --retry 3 --retry-delay 2 -o $dest $url
+    $curlCode = $LASTEXITCODE
+    $ErrorActionPreference = $old
+    if ($curlCode -ne 0 -or -not (Test-Path $dest)) {
         throw ("Download failed: " + $url + "`n" +
                "If you are behind a proxy, set it first, for example:`n" +
                "  `$env:HTTPS_PROXY = 'http://127.0.0.1:7890'`n" +
@@ -144,9 +150,13 @@ if (-not (Test-Path $platformDir)) {
         "platforms;android-35",
         "build-tools;35.0.0"
     )
+    $oldEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     & $sdkManager $sdkArgs
-    if ($LASTEXITCODE -ne 0) {
-        throw "SDK component install failed (exit $LASTEXITCODE)"
+    $sdkCode = $LASTEXITCODE
+    $ErrorActionPreference = $oldEap
+    if ($sdkCode -ne 0) {
+        throw "SDK component install failed (exit $sdkCode)"
     }
 }
 $env:ANDROID_HOME = $Sdk
@@ -178,9 +188,13 @@ Write-Step "7/7 build debug APK"
 # ------------------------------------------------------------
 Push-Location $Root
 try {
+    $oldEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     & (Join-Path $GradleHome "bin\gradle.bat") --no-daemon --console=plain assembleDebug
-    if ($LASTEXITCODE -ne 0) {
-        throw "Build failed (exit $LASTEXITCODE). Send me the full log above."
+    $gradleCode = $LASTEXITCODE
+    $ErrorActionPreference = $oldEap
+    if ($gradleCode -ne 0) {
+        throw "Build failed (exit $gradleCode). Send me the full log above."
     }
 } finally {
     Pop-Location

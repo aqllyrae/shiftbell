@@ -13,39 +13,27 @@
 
 ## 快速开始
 
-**这个工程目前是源代码，还不是 APK。** 需要先编译一次，之后才能装到手机上。三条路，按省事程度排序。
+**这个工程目前是源代码，还不是 APK。** 需要先编译一次，之后才能装到手机上。
 
-### 方式 A：双击脚本（最省事，推荐）
+> ⚠️ 不要直接右键运行 `.ps1` 文件。你的系统执行策略是 `Restricted`，会报「running scripts is disabled」并瞬间闪退。请一律用下面两个 `.bat` 启动器，它们已带 `-ExecutionPolicy Bypass`，并在结束时停住窗口方便看报错。
 
-在本目录找到 `build-apk.ps1`，右键 →「使用 PowerShell 运行」。
+### 方式 A：双击 `1-推送到GitHub.bat`（云端编译，本机不用装环境）
 
-脚本会自动做这些事，全程不需要你操作：
+需要 GitHub 账号。启动后按提示操作：新建一个**空仓库**（什么都别勾），把仓库地址粘回窗口，登录一次 GitHub。推送成功后云端自动开编译，约 5 分钟，在仓库 Actions 页面底部 Artifacts 下载 `shiftbell-debug-apk.zip`。
 
-1. 下载便携版 JDK 17、Android SDK、Gradle 8.9 到工程内的 `.toolchain` 目录（约 900MB，不会改动系统环境）
-2. 安装编译所需的 SDK 组件
-3. 编译出 APK
+### 方式 B：双击 `2-本地编译APK.bat`（完全离线在本机编译）
 
-首次运行大约 10-20 分钟（取决于网速），再运行会跳过已下载的部分。
+脚本会自动下载便携版 JDK 17、Android SDK、Gradle 8.9 到工程内的 `.toolchain` 目录（约 900MB，不改动系统环境），然后编译。首次约 10-20 分钟，之后再运行会跳过下载。
 
 成功后 APK 在这里：`app\build\outputs\apk\debug\app-debug.apk`
 
-如果下载失败（比如 Google 的域名走不通），先在 PowerShell 里设代理再重跑：
+如果下载失败（Google 域名有时走不通），先设代理再重跑：
 
 ```powershell
 $env:HTTPS_PROXY = 'http://127.0.0.1:7890'   # 换成你自己的代理端口
-powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
 ```
 
-想彻底清除这套工具链，直接删掉 `.toolchain` 文件夹即可。
-
-### 方式 B：GitHub 云编译（本机什么都不装）
-
-只要浏览器和 GitHub 账号：
-
-1. 在 GitHub 新建一个仓库
-2. 把本工程整个文件夹拖进网页上传（`.github/workflows/build.yml` 已写好，会一并上传）
-3. 进仓库的 Actions 标签 → 左侧 Build Debug APK → 右侧 Run workflow
-4. 等约 5 分钟，在该次运行页面底部的 Artifacts 下载 `shiftbell-debug-apk.zip`，解压得到 apk
+再双击 `2-本地编译APK.bat`。想彻底清除工具链，删掉 `.toolchain` 文件夹即可。
 
 ### 方式 C：Android Studio
 
@@ -53,7 +41,7 @@ powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
 2. 等 Gradle 同步完成（会自动下载 8.9）
 3. 连上手机点 Run，或菜单 Build → Build APK(s)
 
-命令行方式需要先生成 wrapper：`gradle wrapper --gradle-version 8.9 && ./gradlew assembleDebug`
+命令行方式需要先生成 wrapper：`gradle wrapper --gradle-version 8.9 && gradlew assembleDebug`
 
 ### 装到手机
 
