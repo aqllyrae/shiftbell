@@ -49,6 +49,43 @@ function Write-Bad([string]$msg) {
     exit 1
 }
 
+# git 不会读取 Windows 的系统代理设置，浏览器能上网不代表 git 能。
+# 这里从注册表取出系统代理，供推送失败时自动启用。
+function Get-SystemProxy {
+    $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings"
+    try {
+        $enable = (Get-ItemProperty $reg -Name ProxyEnable -ErrorAction Stop).ProxyEnable
+        $server = (Get-ItemProperty $reg -Name ProxyServer -ErrorAction SilentlyContinue).ProxyServer
+    } catch {
+        return $null
+    }
+    if (-not $enable -or -not $server) { return $null }
+
+    $candidate = $server
+    $scheme = "http"
+    # 可能是 "http=host:port;https=host:port" 这种分协议写法，取出 http 那一项
+    if ($server -match '=') {
+        $parts = $server -split ';'
+        $httpPart = $parts | Where-Object { $_ -match '^https?=' } | Select-Object -First 1
+        if ($httpPart) {
+            $candidate = ($httpPart -split '=', 2)[1]
+        } else {
+            $first = $parts[0]
+            $key = ($first -split '=', 2)[0]
+            if ($key -match '(?i)socks') { $scheme = "socks5" }
+            $candidate = ($first -split '=', 2)[1]
+        }
+    }
+    $candidate = $candidate.Trim()
+
+    # 注册表里的值可能自带协议前缀，例如 "http://127.0.0.1:12450"
+    if ($candidate -match '^(?i)socks') { $scheme = "socks5" }
+    $candidate = $candidate -replace '^[A-Za-z0-9]+://', ''
+
+    if ($candidate -notmatch '^[^:/\s]+:\d+$') { return $null }
+    return ($scheme + "://" + $candidate)
+}
+
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "  ShiftBell  ->  GitHub 云端编译" -ForegroundColor Cyan
@@ -141,14 +178,49 @@ if ($push.Code -ne 0) {
     Write-Host ""
     Write-Host "  推送失败（退出码 $($push.Code)）。原始信息：" -ForegroundColor Red
     Write-Host ("  " + $push.Output) -ForegroundColor DarkGray
-    Write-Host ""
-    Write-Host "  常见原因与处理：" -ForegroundColor Yellow
-    Write-Host "   1) 仓库不是空的（勾了 README/.gitignore/license）" -ForegroundColor Yellow
-    Write-Host "      处理：删掉重建空仓库，或执行：git push -u origin main --force"
-    Write-Host "   2) 登录未完成 —— 重新运行，在弹窗里完成授权"
-    Write-Host "   3) 用户名或仓库名写错 —— 到仓库页面重新复制地址"
-    Write-Host ""
-    exit 1
+
+    # 先判断是不是网络层被重置，这类问题配代理就能解决
+    $looksLikeNetwork = $push.Output -match 'Connection was reset|unable to access|Could not resolve|Failed to connect|timed out|SSL|TLS|Connection refused'
+    if ($looksLikeNetwork) {
+        Write-Host ""
+        Write-Host "  这是网络层问题：git 连不上 GitHub（浏览器能上网不代表 git 能，" -ForegroundColor Yellow
+        Write-Host "  git 不会自动使用系统代理）。" -ForegroundColor Yellow
+        $sysProxy = Get-SystemProxy
+        if ($sysProxy) {
+            Write-Host ""
+            Write-Host ("  检测到系统代理: " + $sysProxy) -ForegroundColor Cyan
+            $ans = Read-Host "  让 git 走这个代理重试吗？(直接回车=是)"
+            if ($ans -notmatch '^[nN]') {
+                $null = Invoke-Native "git" @("config", "http.proxy", $sysProxy)
+                $null = Invoke-Native "git" @("config", "https.proxy", $sysProxy)
+                Write-Host ("  已为当前仓库配置代理，重试推送 ...") -ForegroundColor Cyan
+                $push = Invoke-Native "git" @("push", "-u", "origin", "main")
+            }
+        } else {
+            Write-Host ""
+            Write-Host "  没有从系统里读到代理。请手动指定端口后重试，例如：" -ForegroundColor Yellow
+            Write-Host "    git config http.proxy http://127.0.0.1:7890"
+            Write-Host "    git config https.proxy http://127.0.0.1:7890"
+            Write-Host "  （端口换成你代理软件里显示的 HTTP 端口）"
+        }
+    }
+
+    if ($push.Code -ne 0) {
+        Write-Host ""
+        Write-Host "  仍然推送失败。原始信息：" -ForegroundColor Red
+        Write-Host ("  " + $push.Output) -ForegroundColor DarkGray
+        Write-Host ""
+        Write-Host "  常见原因与处理：" -ForegroundColor Yellow
+        Write-Host "   1) 仓库不是空的（勾了 README/.gitignore/license）" -ForegroundColor Yellow
+        Write-Host "      处理：双击 3-强制覆盖远端.bat，或执行 git push -u origin main --force"
+        Write-Host "   2) 登录未完成 —— 重新运行，在弹窗里完成授权"
+        Write-Host "   3) 代理端口不对 —— 到代理软件里确认 HTTP 端口，然后："
+        Write-Host "        git config http.proxy http://127.0.0.1:你的端口"
+        Write-Host "        git config https.proxy http://127.0.0.1:你的端口"
+        Write-Host "   4) 用户名或仓库名写错 —— 到仓库页面重新复制地址"
+        Write-Host ""
+        exit 1
+    }
 }
 
 # ---------- 5. 完成 ----------
