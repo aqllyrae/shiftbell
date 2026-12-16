@@ -1,12 +1,12 @@
 package com.lcs.shiftbell.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -194,12 +194,14 @@ val MonoStyle = TextStyle(
 )
 
 /** Manga 为 0dp 直角 */
+private val SharpShape = RoundedCornerShape(0.dp)
+
 private val MangaShapes = Shapes(
-    extraSmall = RectangleShape,
-    small = RectangleShape,
-    medium = RectangleShape,
-    large = RectangleShape,
-    extraLarge = RectangleShape
+    extraSmall = SharpShape,
+    small = SharpShape,
+    medium = SharpShape,
+    large = SharpShape,
+    extraLarge = SharpShape
 )
 
 @Composable
