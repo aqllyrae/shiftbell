@@ -99,6 +99,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * 每次回到前台做一次自愈：重排闹钟，并把当前状态校正到排班要求。
+     * 打开应用不应只是刷新界面 —— 如果后台期间系统吞掉了闹钟，这里能立即把链条接回来。
+     */
+    fun onAppForeground() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching { core.replan() }
+                runCatching { core.reconcile() }
+            }
+            refresh()
+        }
+    }
+
     /** 一键校正轮班模板的起始日，让今天落在周期第 index 天（0-based） */
     fun alignCycle(index: Int) {
         viewModelScope.launch {

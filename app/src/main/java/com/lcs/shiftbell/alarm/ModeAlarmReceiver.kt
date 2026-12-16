@@ -17,13 +17,16 @@ class ModeAlarmReceiver : BaseReceiver() {
             return
         }
         runInBackground(context) { core ->
-            val result = core.reconcile()
-            Log.i(
-                "ShiftBell/Alarm",
-                "边界触发 action=$action 已校正=${result != null} 模式=${result?.target?.name}"
-            )
-            // 触发后立刻补齐后续边界，形成不断链的推进
-            core.replan()
+            try {
+                val result = core.reconcile()
+                Log.i(
+                    "ShiftBell/Alarm",
+                    "边界触发 action=$action 已校正=${result != null} 模式=${result?.target?.name}"
+                )
+            } finally {
+                // 即使校正过程抛异常，也必须继续排后续闹钟，否则链条会在此断掉
+                core.replan()
+            }
         }
     }
 }

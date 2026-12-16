@@ -51,8 +51,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // 从系统设置或 Shizuku 授权页返回时重新校验权限与状态
-        vm.refresh()
+        // 从系统设置或 Shizuku 授权页返回时，除了刷新界面，也重排闹钟并校正一次。
+        // 这样即使后台期间系统吞过闹钟，打开应用就能自愈。
+        vm.onAppForeground()
     }
 }
 

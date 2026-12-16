@@ -162,18 +162,9 @@ class ShiftBellCore(
         val windows = windowsFor(today)
         val times = ScheduleEngine
             .boundariesAfter(windows, Instant.now(), AlarmScheduler.MAX_ALARMS)
-        val fixed = if (times.isEmpty()) {
-            // 排班为空时至少保留每日校准，保证配置变化后还能自动恢复
-            listOf(
-                LocalDate.now(z).plusDays(1)
-                    .atTime(0, 3)
-                    .atZone(z)
-                    .toInstant()
-            )
-        } else {
-            times
-        }
-        alarm.replan(fixed)
+        // 即使 times 为空也调用 replan：调度器会在内部保留校准闹钟，
+        // 这样排班为空或长休时不会彻底失去自动恢复的机会
+        alarm.replan(times)
     }
 
     /** 提供月历视图所需的数据 */

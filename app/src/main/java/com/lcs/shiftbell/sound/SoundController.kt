@@ -145,8 +145,11 @@ class SoundController(
 
         val actual = readActual()
         val blocked = when {
-            !hasPolicyAccess() -> BlockReason.NO_POLICY_ACCESS
             actual.mode != wantMode -> BlockReason.PLATFORM_REJECTED
+            // 只有既没有原生勿扰权限、又没有 Shizuku 兜底时，才判定为权限不足。
+            // 否则 Shizuku 走 shell 成功改了模式，仍会被误报成"待授权"。
+            wantDnd && !actual.dnd && !hasPolicyAccess() && !bridge.isReady() ->
+                BlockReason.NO_POLICY_ACCESS
             else -> null
         }
         return ApplyResult(
