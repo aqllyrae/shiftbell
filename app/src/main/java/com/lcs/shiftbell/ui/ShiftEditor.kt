@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
@@ -105,8 +106,7 @@ fun ShiftEditor(
         ) {
             Text(
                 if (original.id > 0) "编辑班次" else "新增班次",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.headlineSmall,
                 color = Palette.TextPrimary
             )
             Spacer(Modifier.height(16.dp))
@@ -116,6 +116,7 @@ fun ShiftEditor(
                 onValueChange = { name = it.take(8) },
                 label = { Text("名称", fontSize = 12.sp) },
                 singleLine = true,
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Palette.Amber,
                     unfocusedBorderColor = Palette.SurfaceLine,
@@ -344,7 +345,7 @@ fun ShiftEditor(
                 Box(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(Palette.Amber)
                         .clickable {
                             onSave(
@@ -360,13 +361,12 @@ fun ShiftEditor(
                                 )
                             )
                         }
-                        .padding(vertical = 14.dp),
+                        .padding(vertical = 15.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         "保存",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.labelLarge,
                         color = Palette.Ink
                     )
                 }
@@ -374,13 +374,17 @@ fun ShiftEditor(
                 if (onDelete != null) {
                     Box(
                         Modifier
-                            .clip(RoundedCornerShape(14.dp))
-                            .border(1.dp, Palette.Rust.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(1.dp, Palette.Rust.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
                             .clickable { onDelete() }
-                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                            .padding(horizontal = 22.dp, vertical = 15.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("删除", fontSize = 13.sp, color = Palette.Rust)
+                        Text(
+                            "删除",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Palette.Rust
+                        )
                     }
                 }
             }

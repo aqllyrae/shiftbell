@@ -129,6 +129,17 @@ MagicOS 会主动清理后台应用。本应用用的是系统级闹钟（`setAl
 
 **补觉会跨进休息日**：夜班 20:00 开始，次日上午 08:00 下班，补觉到 18:00。所以如果某个夜班的后一天是休息日，那天的**上午仍处于静音**，到 18:00 才恢复响铃。这不是 bug —— 你凌晨才下班，早上本来就该静着。把补觉时长设短一点就能改变这个行为。
 
+## UI 风格
+
+界面视觉参考了 `E:\File\QQFiles\base.apk`（GitHub Store，`zed.rainxch.githubstore`）的 Classic 主题规范：
+
+- 主色由 Cobalt 种子色 `#3B5BDB` 经 TonalSpot 生成的深色配色（primary `#B4C6FF`，surfaceContainerLow `#191C22`）
+- 展示与正文使用 Nunito；数字与计时使用 Geist Mono
+- 面板圆角 16dp、小控件圆角 12dp、描边 1dp、分区色调表面
+- 底部导航为顶部圆角 24dp 的色调栏，主操作按钮使用主色填充的 16dp 圆角胶囊
+
+只沿用了设计语言（色板、字体、形状、排版层级），没有复制它的品牌图标与美术素材。字体 Nunito 与 Geist Mono 采用 SIL Open Font License。
+
 ## 工程结构
 
 ```

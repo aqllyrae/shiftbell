@@ -50,9 +50,9 @@ fun Card(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Palette.Surface)
-            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(18.dp))
+            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(16.dp))
     ) {
         content()
     }
@@ -88,21 +88,21 @@ fun ModeChip(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) accent.copy(alpha = 0.16f) else Palette.Surface)
+            .background(if (selected) accent.copy(alpha = 0.20f) else Palette.SurfaceHigh)
             .border(
                 1.dp,
                 if (selected) accent else Palette.SurfaceLine,
                 RoundedCornerShape(12.dp)
             )
             .clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 9.dp),
+            .padding(horizontal = 15.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = mode.label,
             color = if (selected) accent else Palette.TextSecondary,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            fontSize = 13.sp
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontSize = 14.sp
         )
     }
 }
@@ -160,15 +160,15 @@ fun TimeSelector(
 fun TinyChoice(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) Palette.Amber.copy(alpha = 0.18f) else Palette.SurfaceHigh)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) Palette.Amber.copy(alpha = 0.22f) else Palette.SurfaceHigh)
             .border(
                 1.dp,
-                if (selected) Palette.Amber else Color.Transparent,
-                RoundedCornerShape(9.dp)
+                if (selected) Palette.Amber else Palette.SurfaceLine,
+                RoundedCornerShape(12.dp)
             )
             .clickable { onClick() }
-            .padding(horizontal = 11.dp, vertical = 7.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Text(
             text = text,

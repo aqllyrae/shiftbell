@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -61,8 +62,7 @@ fun SettingsPage(vm: MainViewModel) {
     ) {
         Text(
             "设置",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.displaySmall,
             color = Palette.TextPrimary
         )
         Spacer(Modifier.height(18.dp))
@@ -222,17 +222,16 @@ fun SettingsPage(vm: MainViewModel) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(Palette.Surface)
-                .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .background(Palette.Amber)
                 .clickable { vm.applyNow() }
-                .padding(vertical = 15.dp),
+                .padding(vertical = 16.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 "按当前时间立即校正一次",
-                fontSize = 14.sp,
-                color = Palette.TextPrimary
+                style = MaterialTheme.typography.labelLarge,
+                color = Palette.Ink
             )
         }
 
@@ -289,9 +288,9 @@ private fun SettingCard(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Palette.Surface)
-            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(18.dp))
+            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(16.dp))
             .padding(16.dp)
     ) {
         content()

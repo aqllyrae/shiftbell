@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -76,13 +77,12 @@ fun RotationPage(vm: MainViewModel) {
             Column {
                 Text(
                     "轮班规则",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.displaySmall,
                     color = Palette.TextPrimary
                 )
                 Text(
                     "设置一次，日历自动铺满",
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = Palette.TextFaint
                 )
             }
@@ -268,18 +268,17 @@ fun RotationPage(vm: MainViewModel) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(if (enabled) Palette.Amber else Palette.SurfaceHigh)
                 .clickable {
                     vm.saveRotation(anchor, cycle.toList(), enabled, "轮班规则")
                 }
-                .padding(vertical = 15.dp),
+                .padding(vertical = 16.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 if (enabled) "保存并启用" else "仅保存（已停用）",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelLarge,
                 color = if (enabled) Palette.Ink else Palette.TextSecondary
             )
         }
@@ -305,9 +304,9 @@ private fun PreviewStrip(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Palette.Surface)
-            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(14.dp))
+            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(16.dp))
             .padding(horizontal = 10.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
@@ -343,8 +342,9 @@ private fun StepButton(label: String, onClick: () -> Unit) {
     Box(
         Modifier
             .size(40.dp)
-            .clip(RoundedCornerShape(11.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(Palette.SurfaceHigh)
+            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(12.dp))
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
@@ -356,9 +356,9 @@ private fun StepButton(label: String, onClick: () -> Unit) {
 private fun SmallButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(Palette.Surface)
-            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .background(Palette.SurfaceHigh)
+            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(12.dp))
             .clickable(enabled = enabled) { onClick() }
             .padding(horizontal = 14.dp, vertical = 9.dp)
     ) {
@@ -379,12 +379,12 @@ private fun SlotOption(
 ) {
     Row(
         Modifier
-            .clip(RoundedCornerShape(11.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(if (selected) color.copy(alpha = 0.16f) else Palette.Surface)
             .border(
                 1.dp,
                 if (selected) color else Palette.SurfaceLine,
-                RoundedCornerShape(11.dp)
+                RoundedCornerShape(12.dp)
             )
             .clickable { onClick() }
             .padding(horizontal = 13.dp, vertical = 10.dp),

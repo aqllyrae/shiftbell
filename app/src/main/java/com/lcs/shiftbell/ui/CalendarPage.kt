@@ -27,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -79,6 +80,22 @@ fun CalendarPage(vm: MainViewModel) {
     ) {
         // 对齐提示必须出现在第一屏最上方：默认假定"今天=第1天"很可能是错的，
         // 错位四天却没人发现，比不预置更糟
+        item {
+            Column(Modifier.fillMaxWidth()) {
+                Text(
+                    "排班日历",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = Palette.TextPrimary
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "按排班自动切换铃声与勿扰",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Palette.TextFaint
+                )
+            }
+        }
+
         val needsAnchor = vm.state?.settings?.anchorConfirmed == false && vm.rotation != null
         if (needsAnchor) {
             item { AnchorCard(vm) }
@@ -100,9 +117,9 @@ fun CalendarPage(vm: MainViewModel) {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Palette.Surface)
-                    .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(18.dp))
+                    .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(16.dp))
                     .padding(horizontal = 6.dp, vertical = 12.dp)
             ) {
                 Row(Modifier.fillMaxWidth()) {
@@ -199,21 +216,20 @@ private fun AnchorCard(vm: MainViewModel) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Palette.Amber.copy(alpha = 0.08f))
-            .border(1.dp, Palette.Amber.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(Palette.Surface)
+            .border(1.dp, Palette.Amber.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
             .padding(16.dp)
     ) {
         Text(
             "先把周期对到你身上",
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleMedium,
             color = Palette.TextPrimary
         )
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             "已预置「${vm.rotation?.name ?: ""}」，但今天不一定是第 1 天。点一下你今天实际处在哪一天：",
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = Palette.TextSecondary
         )
         Spacer(Modifier.height(12.dp))
@@ -225,17 +241,16 @@ private fun AnchorCard(vm: MainViewModel) {
                 Box(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Palette.Surface)
-                        .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Palette.SurfaceHigh)
+                        .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(12.dp))
                         .clickable { vm.alignCycle(index) }
                         .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         label,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.labelMedium,
                         color = Palette.TextPrimary
                     )
                 }
@@ -253,7 +268,7 @@ private fun StatusCard(state: CoreState?, now: Instant) {
             Modifier
                 .fillMaxWidth()
                 .height(180.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(Palette.Surface)
         )
         return
@@ -280,13 +295,13 @@ private fun StatusCard(state: CoreState?, now: Instant) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(
                 Brush.linearGradient(
-                    listOf(accent.copy(alpha = 0.22f), Palette.Surface, Palette.Surface)
+                    listOf(accent.copy(alpha = 0.20f), Palette.Surface, Palette.Surface)
                 )
             )
-            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
+            .border(1.dp, accent.copy(alpha = 0.40f), RoundedCornerShape(16.dp))
             .padding(20.dp)
     ) {
         Row(
@@ -306,10 +321,8 @@ private fun StatusCard(state: CoreState?, now: Instant) {
 
         Text(
             text = headline,
-            fontSize = 42.sp,
-            fontWeight = FontWeight.Medium,
-            color = Palette.TextPrimary,
-            letterSpacing = (-1).sp
+            style = MaterialTheme.typography.displayLarge,
+            color = Palette.TextPrimary
         )
 
         val shift = state.shift
@@ -393,11 +406,15 @@ private fun SyncBadge(state: CoreState) {
     }
     Box(
         Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(color.copy(alpha = 0.14f))
-            .padding(horizontal = 9.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(color.copy(alpha = 0.18f))
+            .padding(horizontal = 10.dp, vertical = 5.dp)
     ) {
-        Text(text, fontSize = 11.sp, color = color, fontWeight = FontWeight.Medium)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = color
+        )
     }
 }
 
@@ -421,8 +438,7 @@ private fun MonthHeader(
             }
             Text(
                 text = "${anchor.year} 年 ${anchor.monthValue} 月",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.headlineMedium,
                 color = Palette.TextPrimary
             )
             IconButton(onClick = onNext) {
@@ -431,12 +447,14 @@ private fun MonthHeader(
         }
         Text(
             "今天",
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             color = Palette.Amber,
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(12.dp))
+                .background(Palette.Amber.copy(alpha = 0.14f))
+                .border(1.dp, Palette.Amber.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                 .clickable { onToday() }
-                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .padding(horizontal = 14.dp, vertical = 8.dp)
         )
     }
 }
@@ -463,14 +481,14 @@ private fun DayCell(
     Column(
         modifier = modifier
             .height(74.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(
-                if (isToday) Palette.Amber.copy(alpha = 0.10f) else Color.Transparent
+                if (isToday) Palette.Amber.copy(alpha = 0.12f) else Color.Transparent
             )
             .border(
                 if (isToday) 1.5.dp else 0.dp,
-                if (isToday) Palette.Amber.copy(alpha = 0.8f) else Color.Transparent,
-                RoundedCornerShape(10.dp)
+                if (isToday) Palette.Amber.copy(alpha = 0.85f) else Color.Transparent,
+                RoundedCornerShape(12.dp)
             )
             .clickable { onClick() }
             .padding(vertical = 5.dp, horizontal = 1.dp),
@@ -495,9 +513,9 @@ private fun DayCell(
 
         Box(
             Modifier
-                .clip(RoundedCornerShape(5.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(accent.copy(alpha = 0.18f * fade))
-                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .padding(horizontal = 5.dp, vertical = 2.dp)
         ) {
             Text(
                 text = label,
@@ -531,8 +549,7 @@ private fun DayEditor(
     ) {
         Text(
             text = "${date.monthValue} 月 ${date.dayOfMonth} 日 · 周${weekdayLabel(date)}",
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleLarge,
             color = Palette.TextPrimary
         )
         Spacer(Modifier.height(4.dp))
