@@ -19,13 +19,13 @@
 
 ### 方式 A：双击 `1-推送到GitHub.bat`（云端编译，本机不用装环境）
 
-需要 GitHub 账号。启动后按提示操作：新建一个**空仓库**（什么都别勾），把仓库地址粘回窗口，登录一次 GitHub。推送成功后云端自动开编译，约 5 分钟，在仓库 Actions 页面底部 Artifacts 下载 `shiftbell-debug-apk.zip`。
+需要 GitHub 账号。启动后按提示操作：新建一个**空仓库**（什么都别勾），把仓库地址粘回窗口，登录一次 GitHub。推送成功后云端自动开编译，约 5 分钟，在仓库 Actions 页面底部 Artifacts 下载带版本号的压缩包（当前是 `shiftbell-v1.1.0-debug-apk.zip`，解压得到 `shiftbell-v1.1.0-debug.apk`）。
 
 ### 方式 B：双击 `2-本地编译APK.bat`（完全离线在本机编译）
 
 脚本会自动下载便携版 JDK 17、Android SDK、Gradle 8.9 到工程内的 `.toolchain` 目录（约 900MB，不改动系统环境），然后编译。首次约 10-20 分钟，之后再运行会跳过下载。
 
-成功后 APK 在这里：`app\build\outputs\apk\debug\app-debug.apk`
+成功后 APK 在这里：`app\build\outputs\apk\debug\shiftbell-v1.1.0-debug.apk`（原始 `app-debug.apk` 也还在）。
 
 如果下载失败（Google 域名有时走不通），先设代理再重跑：
 
@@ -48,7 +48,7 @@ $env:HTTPS_PROXY = 'http://127.0.0.1:7890'   # 换成你自己的代理端口
 把生成的 apk 发到手机（微信/QQ/数据线都行）点击安装。荣耀会提示「未知来源应用」，允许即可。手机已开 USB 调试的话也可以直接：
 
 ```
-adb install -r app\build\outputs\apk\debug\app-debug.apk
+adb install -r app\build\outputs\apk\debug\shiftbell-v1.1.0-debug.apk
 ```
 
 ## 首次配置：荣耀 MagicOS 11
@@ -131,14 +131,15 @@ MagicOS 会主动清理后台应用。本应用用的是系统级闹钟（`setAl
 
 ## UI 风格
 
-界面视觉参考了 `E:\File\QQFiles\base.apk`（GitHub Store，`zed.rainxch.githubstore`）的 Classic 主题规范：
+界面视觉以 `E:\File\QQFiles\base.apk`（Komi Store / GitHub Store，包名 `zed.rainxch.githubstore`）的真实截图为参考，采用它默认的 **Manga + Crimson + 白天纸张** 主题规范：
 
-- 主色由 Cobalt 种子色 `#3B5BDB` 经 TonalSpot 生成的深色配色（primary `#B4C6FF`，surfaceContainerLow `#191C22`）
-- 展示与正文使用 Nunito；数字与计时使用 Geist Mono
-- 面板圆角 16dp、小控件圆角 12dp、描边 1dp、分区色调表面
-- 底部导航为顶部圆角 24dp 的色调栏，主操作按钮使用主色填充的 16dp 圆角胶囊
+- 纸张底色 `#F1EADC`，面板 `#FAF5EA`，凹陷面 `#E7DEC9`，墨线 `#1B150D`，强调色猩红 `#D8202A`
+- 中文标题使用站酷庆科黄油体（ZCOOL QingKe HuangYou），正文 Noto Sans SC，数字与时刻 JetBrains Mono
+- 全直角：面板 3dp 墨线、按钮 2~2.5dp 描边；卡片与选中印章有 2~6dp 的纯色硬阴影
+- 页面背景带半调点阵，页头右上角带放射线；设置项分组成带粗边框的大面板，选中项为红底白字方块
+- 底部导航为纸面色平栏，选中图标置于带黑框的红色方块中并加硬阴影
 
-只沿用了设计语言（色板、字体、形状、排版层级），没有复制它的品牌图标与美术素材。字体 Nunito 与 Geist Mono 采用 SIL Open Font License。
+只沿用了设计语言（色板、字体、形状、排版层级），没有复制它的品牌图标与美术素材。三款字体均为 SIL Open Font License。字体文件从 `base.apk` 提取后放在 `app/src/main/res/font/`。
 
 ## 工程结构
 

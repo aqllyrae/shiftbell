@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 #  排班铃声 ShiftBell -- 一键构建 APK
 #
 #  用法（二选一）：
@@ -201,6 +201,19 @@ try {
 }
 
 $apk = Join-Path $Root "app\build\outputs\apk\debug\app-debug.apk"
+$gradleFile = Join-Path $Root "app\build.gradle.kts"
+$version = "unknown"
+if (Test-Path $gradleFile) {
+    $versionMatch = Select-String -Path $gradleFile -Pattern 'versionName\s*=\s*"([^"]+)"' | Select-Object -First 1
+    if ($versionMatch -and $versionMatch.Matches.Count -gt 0) {
+        $version = $versionMatch.Matches[0].Groups[1].Value
+    }
+}
+$versionedApk = Join-Path (Split-Path $apk -Parent) "shiftbell-v$version-debug.apk"
+if (Test-Path $apk) {
+    Copy-Item -LiteralPath $apk -Destination $versionedApk -Force
+    $apk = $versionedApk
+}
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
 if (Test-Path $apk) {

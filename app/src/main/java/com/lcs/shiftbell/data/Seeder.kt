@@ -19,7 +19,7 @@ object Seeder {
 
         val dayId = db.upsertShift(
             ShiftType(
-                name = "白班", color = 0xFFE8A33D.toInt(),
+                name = "白班", color = 0xFFD8202A.toInt(),
                 startMin = 8 * 60, endMin = 20 * 60,
                 workMode = SoundMode.VIBRATE, dndDuringWork = false,
                 quietTailMin = 0, leadMin = 0, sort = 0
@@ -27,7 +27,7 @@ object Seeder {
         )
         val nightId = db.upsertShift(
             ShiftType(
-                name = "夜班", color = 0xFF5B87C7.toInt(),
+                name = "夜班", color = 0xFF1F4ED8.toInt(),
                 startMin = 20 * 60, endMin = 8 * 60,
                 workMode = SoundMode.SILENT, dndDuringWork = true,
                 quietTailMin = 600, leadMin = 0, sort = 1

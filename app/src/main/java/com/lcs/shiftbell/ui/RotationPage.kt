@@ -67,53 +67,52 @@ fun RotationPage(vm: MainViewModel) {
         Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    "轮班规则",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = Palette.TextPrimary
-                )
-                Text(
-                    "设置一次，日历自动铺满",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Palette.TextFaint
+        PageHeader(
+            title = "轮班规则",
+            subtitle = "设置一次，日历自动铺满",
+            trailing = {
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = { enabled = it },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Palette.OnAccent,
+                        checkedTrackColor = Palette.Amber,
+                        uncheckedThumbColor = Palette.TextFaint,
+                        uncheckedTrackColor = Palette.SurfaceHigh,
+                        checkedBorderColor = Palette.SurfaceLine,
+                        uncheckedBorderColor = Palette.SurfaceLine
+                    )
                 )
             }
-            Switch(
-                checked = enabled,
-                onCheckedChange = { enabled = it },
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Palette.Ink,
-                    checkedTrackColor = Palette.Amber,
-                    uncheckedThumbColor = Palette.TextFaint,
-                    uncheckedTrackColor = Palette.SurfaceHigh
-                )
-            )
-        }
+        )
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(16.dp))
+
+        // 整组表单放进一张 Manga 纸面板，行与行之间用粗墨线分隔
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .hardShadow(6.dp)
+                .background(Palette.Surface)
+                .border(3.dp, Palette.SurfaceLine)
+                .padding(16.dp)
+        ) {
 
         SectionLabel("起始日（周期第 1 天）")
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             StepButton("−") { anchor = anchor.minusDays(1) }
-            Box(
-                Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(Palette.Surface)
-                    .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(11.dp))
-                    .padding(vertical = 11.dp),
-                contentAlignment = Alignment.Center
-            ) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
+                        .background(Palette.Ink)
+                        .border(2.dp, Palette.SurfaceLine)
+                        .padding(vertical = 11.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                 Text(
                     "${anchor.year}-${"%02d".format(anchor.monthValue)}-${"%02d".format(anchor.dayOfMonth)}",
                     style = MonoStyle,
@@ -130,7 +129,7 @@ fun RotationPage(vm: MainViewModel) {
             color = Palette.TextFaint
         )
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(18.dp))
 
         Row(
             Modifier.fillMaxWidth(),
@@ -152,18 +151,13 @@ fun RotationPage(vm: MainViewModel) {
         ) {
             cycle.forEachIndexed { index, id ->
                 val shift = nameOf[id]
-                val accent = shift?.let { Color(it.color) } ?: Palette.TextFaint
                 Column(
                     Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            if (selectedSlot == index) Palette.SurfaceHigh else Palette.Surface
+                        .then(
+                            if (selectedSlot == index) Modifier.hardShadow(3.dp) else Modifier
                         )
-                        .border(
-                            1.dp,
-                            if (selectedSlot == index) accent else Palette.SurfaceLine,
-                            RoundedCornerShape(12.dp)
-                        )
+                        .background(if (selectedSlot == index) Palette.Amber else Palette.Surface)
+                        .border(2.dp, Palette.SurfaceLine)
                         .clickable { selectedSlot = if (selectedSlot == index) -1 else index }
                         .padding(horizontal = 12.dp, vertical = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -171,15 +165,23 @@ fun RotationPage(vm: MainViewModel) {
                     Text(
                         "D${index + 1}",
                         fontSize = 9.sp,
-                        color = Palette.TextFaint,
+                        color = if (selectedSlot == index) {
+                            Palette.OnAccent.copy(alpha = 0.85f)
+                        } else {
+                            Palette.TextSecondary
+                        },
                         style = MonoStyle
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
                         shift?.name ?: "休",
                         fontSize = 13.sp,
-                        color = if (shift != null) accent else Palette.TextSecondary,
-                        fontWeight = FontWeight.Medium
+                        color = when {
+                            selectedSlot == index -> Palette.OnAccent
+                            shift != null -> Palette.TextPrimary
+                            else -> Palette.TextSecondary
+                        },
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -208,7 +210,7 @@ fun RotationPage(vm: MainViewModel) {
             ?: shifts.getOrNull(1)
 
         if (dayShift != null && nightShift != null) {
-            Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
             SectionLabel("常见倒班模板")
             Spacer(Modifier.height(8.dp))
             FlowRow(
@@ -235,7 +237,7 @@ fun RotationPage(vm: MainViewModel) {
         }
 
         if (selectedSlot in cycle.indices) {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(16.dp))
             SectionLabel("为第 ${selectedSlot + 1} 天选择")
             Spacer(Modifier.height(8.dp))
             FlowRow(
@@ -245,7 +247,7 @@ fun RotationPage(vm: MainViewModel) {
                 shifts.forEach { s ->
                     SlotOption(
                         title = s.name,
-                        color = Color(s.color),
+                        color = shiftColor(s.color),
                         selected = cycle[selectedSlot] == s.id
                     ) {
                         cycle[selectedSlot] = s.id
@@ -258,18 +260,20 @@ fun RotationPage(vm: MainViewModel) {
                 }
             }
         }
+        }
 
         Spacer(Modifier.height(24.dp))
         SectionLabel("未来 14 天预览")
         Spacer(Modifier.height(10.dp))
         PreviewStrip(anchor, cycle.toList(), nameOf)
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(20.dp))
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .hardShadow(4.dp)
                 .background(if (enabled) Palette.Amber else Palette.SurfaceHigh)
+                .border(2.5.dp, Palette.SurfaceLine)
                 .clickable {
                     vm.saveRotation(anchor, cycle.toList(), enabled, "轮班规则")
                 }
@@ -279,7 +283,7 @@ fun RotationPage(vm: MainViewModel) {
             Text(
                 if (enabled) "保存并启用" else "仅保存（已停用）",
                 style = MaterialTheme.typography.labelLarge,
-                color = if (enabled) Palette.Ink else Palette.TextSecondary
+                color = if (enabled) Palette.OnAccent else Palette.TextSecondary
             )
         }
         Spacer(Modifier.height(10.dp))
@@ -304,9 +308,9 @@ private fun PreviewStrip(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .hardShadow(6.dp)
             .background(Palette.Surface)
-            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(16.dp))
+            .border(3.dp, Palette.SurfaceLine)
             .padding(horizontal = 10.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
@@ -329,8 +333,8 @@ private fun PreviewStrip(
                 Box(
                     Modifier
                         .size(width = 6.dp, height = 22.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(shift?.let { Color(it.color) } ?: Palette.SurfaceLine)
+                        .background(shift?.let { shiftColor(it.color) } ?: Palette.SurfaceHigh)
+                        .border(1.dp, Palette.SurfaceLine)
                 )
             }
         }
@@ -342,13 +346,13 @@ private fun StepButton(label: String, onClick: () -> Unit) {
     Box(
         Modifier
             .size(40.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .hardShadow(2.5.dp)
             .background(Palette.SurfaceHigh)
-            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(12.dp))
+            .border(2.dp, Palette.SurfaceLine)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(label, fontSize = 17.sp, color = Palette.TextSecondary)
+        Text(label, fontSize = 19.sp, color = Palette.TextPrimary)
     }
 }
 
@@ -356,16 +360,16 @@ private fun StepButton(label: String, onClick: () -> Unit) {
 private fun SmallButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(Palette.SurfaceHigh)
-            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(12.dp))
+            .then(if (enabled) Modifier.hardShadow(2.dp) else Modifier)
+            .background(Palette.Surface)
+            .border(2.dp, Palette.SurfaceLine)
             .clickable(enabled = enabled) { onClick() }
             .padding(horizontal = 14.dp, vertical = 9.dp)
     ) {
         Text(
             label,
-            fontSize = 12.sp,
-            color = if (enabled) Palette.TextSecondary else Palette.TextFaint
+            style = MaterialTheme.typography.labelSmall,
+            color = if (enabled) Palette.TextPrimary else Palette.TextFaint
         )
     }
 }
@@ -379,24 +383,25 @@ private fun SlotOption(
 ) {
     Row(
         Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) color.copy(alpha = 0.16f) else Palette.Surface)
-            .border(
-                1.dp,
-                if (selected) color else Palette.SurfaceLine,
-                RoundedCornerShape(12.dp)
-            )
+            .then(if (selected) Modifier.hardShadow(2.5.dp) else Modifier)
+            .background(if (selected) Palette.Amber else Palette.Surface)
+            .border(2.dp, Palette.SurfaceLine)
             .clickable { onClick() }
             .padding(horizontal = 13.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             Modifier
-                .size(7.dp)
-                .clip(CircleShape)
-                .background(color)
+                .size(12.dp)
+                .background(if (selected) Palette.OnAccent else color)
+                .border(1.5.dp, Palette.SurfaceLine)
         )
         Spacer(Modifier.width(7.dp))
-        Text(title, fontSize = 13.sp, color = Palette.TextPrimary)
+        Text(
+            title,
+            fontSize = 13.sp,
+            color = if (selected) Palette.OnAccent else Palette.TextPrimary,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }

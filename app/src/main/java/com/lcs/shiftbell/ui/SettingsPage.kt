@@ -58,14 +58,13 @@ fun SettingsPage(vm: MainViewModel) {
         Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Text(
-            "设置",
-            style = MaterialTheme.typography.displaySmall,
-            color = Palette.TextPrimary
+        PageHeader(
+            title = "设置",
+            subtitle = "铃声、权限与班次"
         )
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
 
         // ---- 总开关 ----
         SettingCard {
@@ -87,16 +86,18 @@ fun SettingsPage(vm: MainViewModel) {
                     checked = state?.settings?.enabled ?: true,
                     onCheckedChange = { vm.setEnabled(it) },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Palette.Ink,
+                        checkedThumbColor = Palette.OnAccent,
                         checkedTrackColor = Palette.Amber,
                         uncheckedThumbColor = Palette.TextFaint,
-                        uncheckedTrackColor = Palette.SurfaceHigh
+                        uncheckedTrackColor = Palette.SurfaceHigh,
+                        checkedBorderColor = Palette.SurfaceLine,
+                        uncheckedBorderColor = Palette.SurfaceLine
                     )
                 )
             }
 
             Spacer(Modifier.height(16.dp))
-            HorizontalDivider(color = Palette.SurfaceLine)
+            HorizontalDivider(color = Palette.SurfaceLine, thickness = 2.dp)
             Spacer(Modifier.height(16.dp))
 
             SectionLabel("非上班时段恢复为")
@@ -174,44 +175,48 @@ fun SettingsPage(vm: MainViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SectionLabel("班次类型")
-                Text(
-                    "＋ 新增",
-                    fontSize = 12.sp,
-                    color = Palette.Amber,
+                Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .hardShadow(2.5.dp)
+                        .background(Palette.Amber)
+                        .border(2.dp, Palette.SurfaceLine)
                         .clickable { creating = true }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                )
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        "＋ 新增",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Palette.OnAccent
+                    )
+                }
             }
             Spacer(Modifier.height(10.dp))
             vm.shifts.forEach { s ->
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
                         .clickable { editingShift = s }
-                        .padding(vertical = 11.dp, horizontal = 4.dp),
+                        .padding(vertical = 11.dp, horizontal = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         Modifier
-                            .size(9.dp)
-                            .clip(CircleShape)
-                            .background(Color(s.color))
+                            .size(14.dp)
+                            .background(shiftColor(s.color))
+                            .border(1.5.dp, Palette.SurfaceLine)
                     )
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(s.name, fontSize = 14.sp, color = Palette.TextPrimary)
+                        Text(s.name, style = MaterialTheme.typography.titleMedium, color = Palette.TextPrimary)
                         Text(
                             "${clockOfMinutes(s.startMin)} → " +
                                 "${if (s.crossesMidnight) "次日 " else ""}" +
                                 "${clockOfMinutes(s.endMin)} · 上班时${s.workMode.label}",
-                            fontSize = 11.sp,
-                            color = Palette.TextFaint
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Palette.TextSecondary
                         )
                     }
-                    Text("›", fontSize = 16.sp, color = Palette.TextFaint)
+                    Text("›", fontSize = 20.sp, color = Palette.TextSecondary)
                 }
             }
         }
@@ -222,8 +227,9 @@ fun SettingsPage(vm: MainViewModel) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .hardShadow(4.dp)
                 .background(Palette.Amber)
+                .border(2.5.dp, Palette.SurfaceLine)
                 .clickable { vm.applyNow() }
                 .padding(vertical = 16.dp),
             contentAlignment = Alignment.Center
@@ -231,7 +237,7 @@ fun SettingsPage(vm: MainViewModel) {
             Text(
                 "按当前时间立即校正一次",
                 style = MaterialTheme.typography.labelLarge,
-                color = Palette.Ink
+                color = Palette.OnAccent
             )
         }
 
@@ -250,7 +256,9 @@ fun SettingsPage(vm: MainViewModel) {
         ModalBottomSheet(
             onDismissRequest = { editingShift = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = Palette.Surface
+            containerColor = Palette.Surface,
+            shape = RoundedCornerShape(0.dp),
+            dragHandle = { SettingsSheetHandle() }
         ) {
             ShiftEditor(
                 original = target,
@@ -263,12 +271,14 @@ fun SettingsPage(vm: MainViewModel) {
         ModalBottomSheet(
             onDismissRequest = { creating = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = Palette.Surface
+            containerColor = Palette.Surface,
+            shape = RoundedCornerShape(0.dp),
+            dragHandle = { SettingsSheetHandle() }
         ) {
             ShiftEditor(
                 original = ShiftType(
                     name = "",
-                    color = 0xFF4FB08A.toInt(),
+                    color = 0xFFD8202A.toInt(),
                     startMin = 9 * 60,
                     endMin = 18 * 60,
                     workMode = SoundMode.VIBRATE
@@ -288,9 +298,9 @@ private fun SettingCard(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .hardShadow(6.dp)
             .background(Palette.Surface)
-            .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(16.dp))
+            .border(3.dp, Palette.SurfaceLine)
             .padding(16.dp)
     ) {
         content()
@@ -321,10 +331,12 @@ private fun ToggleRow(
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Palette.Ink,
+                checkedThumbColor = Palette.OnAccent,
                 checkedTrackColor = Palette.Jade,
                 uncheckedThumbColor = Palette.TextFaint,
-                uncheckedTrackColor = Palette.SurfaceHigh
+                uncheckedTrackColor = Palette.SurfaceHigh,
+                checkedBorderColor = Palette.SurfaceLine,
+                uncheckedBorderColor = Palette.SurfaceLine
             )
         )
     }
@@ -346,8 +358,7 @@ private fun PermissionRow(
     ) {
         Box(
             Modifier
-                .size(7.dp)
-                .clip(CircleShape)
+                .size(10.dp)
                 .background(
                     when (ok) {
                         true -> Palette.Jade
@@ -355,24 +366,33 @@ private fun PermissionRow(
                         null -> Palette.TextFaint
                     }
                 )
+                .border(1.5.dp, Palette.SurfaceLine)
         )
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 14.sp, color = Palette.TextPrimary)
-            Text(why, fontSize = 11.sp, color = Palette.TextFaint)
+            Text(title, style = MaterialTheme.typography.titleSmall, color = Palette.TextPrimary)
+            Text(why, style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
         }
         if (ok != true) {
-            Text(
-                fixLabel,
-                fontSize = 12.sp,
-                color = Palette.Amber,
+            Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .hardShadow(2.dp)
+                    .background(Palette.Surface)
+                    .border(2.dp, Palette.SurfaceLine)
                     .clickable { onFix() }
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            )
+                    .padding(horizontal = 9.dp, vertical = 6.dp)
+            ) {
+                Text(fixLabel, style = MaterialTheme.typography.labelSmall, color = Palette.Amber)
+            }
         } else {
-            Text("已授权", fontSize = 11.sp, color = Palette.Jade)
+            Box(
+                Modifier
+                    .background(Palette.Jade)
+                    .border(1.5.dp, Palette.SurfaceLine)
+                    .padding(horizontal = 8.dp, vertical = 5.dp)
+            ) {
+                Text("已授权", style = MaterialTheme.typography.labelSmall, color = Palette.OnAccent)
+            }
         }
     }
 }
@@ -404,17 +424,15 @@ private fun ShizukuCard(
                 Spacer(Modifier.width(8.dp))
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(
-                            (if (ready) Palette.Jade else Palette.TextFaint)
-                                .copy(alpha = 0.15f)
-                        )
+                        .background(if (ready) Palette.Jade else Palette.SurfaceHigh)
+                        .border(1.5.dp, Palette.SurfaceLine)
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
                         if (ready) "已连接" else "可选",
-                        fontSize = 9.sp,
-                        color = if (ready) Palette.Jade else Palette.TextFaint
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (ready) Palette.OnAccent else Palette.TextSecondary
                     )
                 }
             }
@@ -441,8 +459,9 @@ private fun ShizukuCard(
             Box(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .hardShadow(3.dp)
                     .background(if (ready) Palette.Jade else Palette.Amber)
+                    .border(2.dp, Palette.SurfaceLine)
                     .clickable { action() }
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
@@ -451,18 +470,29 @@ private fun ShizukuCard(
                     label,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Palette.Ink
+                    color = Palette.OnAccent
                 )
             }
             Box(
                 Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Palette.SurfaceHigh)
+                    .hardShadow(2.dp)
+                    .background(Palette.Surface)
+                    .border(2.dp, Palette.SurfaceLine)
                     .clickable { onOpenDetails() }
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
-                Text("应用详情", fontSize = 12.sp, color = Palette.TextSecondary)
+                Text("应用详情", fontSize = 12.sp, color = Palette.TextPrimary)
             }
         }
     }
+}
+
+@Composable
+private fun SettingsSheetHandle() {
+    Box(
+        Modifier
+            .padding(top = 12.dp, bottom = 8.dp)
+            .size(width = 36.dp, height = 3.dp)
+            .background(Palette.SurfaceLine)
+    )
 }

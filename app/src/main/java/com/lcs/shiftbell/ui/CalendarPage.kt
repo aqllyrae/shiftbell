@@ -39,8 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,19 +81,10 @@ fun CalendarPage(vm: MainViewModel) {
         // 对齐提示必须出现在第一屏最上方：默认假定"今天=第1天"很可能是错的，
         // 错位四天却没人发现，比不预置更糟
         item {
-            Column(Modifier.fillMaxWidth()) {
-                Text(
-                    "排班日历",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = Palette.TextPrimary
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    "按排班自动切换铃声与勿扰",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Palette.TextFaint
-                )
-            }
+            PageHeader(
+                title = "排班日历",
+                subtitle = "按排班自动切换铃声与勿扰"
+            )
         }
 
         val needsAnchor = vm.state?.settings?.anchorConfirmed == false && vm.rotation != null
@@ -112,27 +103,23 @@ fun CalendarPage(vm: MainViewModel) {
             )
         }
 
-        // 日历整体收进一张卡片，格子里直接写班次名，替代原来的细色条
+        // 日历整体收进一张 Manga 纸面板：粗墨线描边 + 硬阴影，格子直接写班次名
         item {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .hardShadow(6.dp)
                     .background(Palette.Surface)
-                    .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 6.dp, vertical = 12.dp)
+                    .border(3.dp, Palette.SurfaceLine)
+                    .padding(horizontal = 7.dp, vertical = 12.dp)
             ) {
                 Row(Modifier.fillMaxWidth()) {
                     WEEKDAY_LABELS.forEachIndexed { index, w ->
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                             Text(
                                 text = w,
-                                fontSize = 11.sp,
-                                color = if (index == 0 || index == 6) {
-                                    Palette.TextFaint
-                                } else {
-                                    Palette.TextSecondary
-                                }
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (index == 0 || index == 6) Palette.Amber else Palette.TextPrimary
                             )
                         }
                     }
@@ -140,11 +127,11 @@ fun CalendarPage(vm: MainViewModel) {
 
                 Spacer(Modifier.height(8.dp))
 
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     rows.forEach { week ->
                         Row(
                             Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             week.forEach { date ->
                                 DayCell(
@@ -176,7 +163,16 @@ fun CalendarPage(vm: MainViewModel) {
         ModalBottomSheet(
             onDismissRequest = { editing = null },
             sheetState = rememberModalBottomSheetState(),
-            containerColor = Palette.Surface
+            containerColor = Palette.Surface,
+            shape = RoundedCornerShape(0.dp),
+            dragHandle = {
+                Box(
+                    Modifier
+                        .padding(top = 12.dp, bottom = 8.dp)
+                        .size(width = 36.dp, height = 3.dp)
+                        .background(Palette.SurfaceLine)
+                )
+            }
         ) {
             DayEditor(
                 date = date,
@@ -216,14 +212,16 @@ private fun AnchorCard(vm: MainViewModel) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .hardShadow(6.dp)
             .background(Palette.Surface)
-            .border(1.dp, Palette.Amber.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
+            .border(3.dp, Palette.SurfaceLine)
             .padding(16.dp)
     ) {
+        SectionLabel("周期对齐")
+        Spacer(Modifier.height(8.dp))
         Text(
             "先把周期对到你身上",
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = Palette.TextPrimary
         )
         Spacer(Modifier.height(6.dp))
@@ -241,9 +239,9 @@ private fun AnchorCard(vm: MainViewModel) {
                 Box(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .hardShadow(2.5.dp)
                         .background(Palette.SurfaceHigh)
-                        .border(1.dp, Palette.SurfaceLine, RoundedCornerShape(12.dp))
+                        .border(2.dp, Palette.SurfaceLine)
                         .clickable { vm.alignCycle(index) }
                         .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
@@ -251,7 +249,8 @@ private fun AnchorCard(vm: MainViewModel) {
                     Text(
                         label,
                         style = MaterialTheme.typography.labelMedium,
-                        color = Palette.TextPrimary
+                        color = Palette.TextPrimary,
+                        maxLines = 1
                     )
                 }
             }
@@ -268,14 +267,15 @@ private fun StatusCard(state: CoreState?, now: Instant) {
             Modifier
                 .fillMaxWidth()
                 .height(180.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .hardShadow(6.dp)
                 .background(Palette.Surface)
+                .border(3.dp, Palette.SurfaceLine)
         )
         return
     }
 
     val accent = when (state.phase) {
-        Phase.PRE_WORK, Phase.WORKING -> state.shift?.let { Color(it.color) } ?: Palette.Amber
+        Phase.PRE_WORK, Phase.WORKING -> state.shift?.let { shiftColor(it.color) } ?: Palette.Amber
         Phase.QUIET_TAIL -> Palette.Indigo
         Phase.FREE -> Palette.Jade
     }
@@ -295,14 +295,10 @@ private fun StatusCard(state: CoreState?, now: Instant) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(accent.copy(alpha = 0.20f), Palette.Surface, Palette.Surface)
-                )
-            )
-            .border(1.dp, accent.copy(alpha = 0.40f), RoundedCornerShape(16.dp))
-            .padding(20.dp)
+            .hardShadow(6.dp)
+            .background(Palette.Surface)
+            .border(3.dp, Palette.SurfaceLine)
+            .padding(18.dp)
     ) {
         Row(
             Modifier.fillMaxWidth(),
@@ -310,14 +306,18 @@ private fun StatusCard(state: CoreState?, now: Instant) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Dot(accent, 7)
-                Spacer(Modifier.width(7.dp))
-                Text(phaseText, fontSize = 12.sp, color = Palette.TextSecondary)
+                Dot(accent, 9)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    phaseText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Palette.TextPrimary
+                )
             }
             SyncBadge(state)
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
 
         Text(
             text = headline,
@@ -327,27 +327,22 @@ private fun StatusCard(state: CoreState?, now: Instant) {
 
         val shift = state.shift
         if (shift != null) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(Color(shift.color))
-                )
-                Spacer(Modifier.width(6.dp))
+                Dot(shiftColor(shift.color), 8)
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = "${shift.name}  ${clockOfMinutes(shift.startMin)} → " +
                         "${if (shift.crossesMidnight) "次日 " else ""}${clockOfMinutes(shift.endMin)}",
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = Palette.TextSecondary
                 )
             }
         }
 
-        Spacer(Modifier.height(16.dp))
-        HorizontalDivider(color = Palette.SurfaceLine)
         Spacer(Modifier.height(14.dp))
+        HorizontalDivider(color = Palette.SurfaceLine, thickness = 2.dp)
+        Spacer(Modifier.height(12.dp))
 
         CountdownRow(state, now)
     }
@@ -406,14 +401,15 @@ private fun SyncBadge(state: CoreState) {
     }
     Box(
         Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(color.copy(alpha = 0.18f))
-            .padding(horizontal = 10.dp, vertical = 5.dp)
+            .hardShadow(2.dp)
+            .background(color)
+            .border(1.5.dp, Palette.SurfaceLine)
+            .padding(horizontal = 9.dp, vertical = 4.dp)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = color
+            color = Palette.OnAccent
         )
     }
 }
@@ -432,30 +428,52 @@ private fun MonthHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrev) {
-                Icon(Icons.Outlined.ChevronLeft, "上个月", tint = Palette.TextSecondary)
+        Row(
+            Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier
+                    .size(34.dp)
+                    .clickable { onPrev() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Outlined.ChevronLeft, "上个月", tint = Palette.TextPrimary)
             }
             Text(
-                text = "${anchor.year} 年 ${anchor.monthValue} 月",
+                text = "${anchor.year}年${anchor.monthValue}月",
                 style = MaterialTheme.typography.headlineMedium,
-                color = Palette.TextPrimary
+                color = Palette.TextPrimary,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
-            IconButton(onClick = onNext) {
-                Icon(Icons.Outlined.ChevronRight, "下个月", tint = Palette.TextSecondary)
+            Box(
+                Modifier
+                    .size(34.dp)
+                    .clickable { onNext() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Outlined.ChevronRight, "下个月", tint = Palette.TextPrimary)
             }
         }
-        Text(
-            "今天",
-            style = MaterialTheme.typography.labelMedium,
-            color = Palette.Amber,
+        Spacer(Modifier.width(6.dp))
+        Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(Palette.Amber.copy(alpha = 0.14f))
-                .border(1.dp, Palette.Amber.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                .hardShadow(2.5.dp)
+                .background(Palette.Amber)
+                .border(2.dp, Palette.SurfaceLine)
                 .clickable { onToday() }
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-        )
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            Text(
+                "今天",
+                style = MaterialTheme.typography.labelMedium,
+                color = Palette.OnAccent,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
 }
 
@@ -473,25 +491,32 @@ private fun DayCell(
     onClick: () -> Unit
 ) {
     val shift = resolved?.shift
-    val accent = shift?.let { Color(it.color) } ?: Palette.TextFaint
+    val fill = shift?.let { shiftColor(it.color) } ?: Palette.SurfaceHigh
+    val stampFg = when {
+        shift == null -> Palette.TextSecondary
+        fill.luminance() > 0.55f -> Palette.TextPrimary
+        else -> Palette.OnAccent
+    }
     val label = shift?.name ?: "休"
 
-    val fade = if (inMonth) 1f else 0.35f
+    val chipBg = if (inMonth) fill else Palette.SurfaceHigh.copy(alpha = 0.45f)
+    val chipFg = if (inMonth) stampFg else Palette.TextFaint.copy(alpha = 0.75f)
 
     Column(
         modifier = modifier
-            .height(74.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(
-                if (isToday) Palette.Amber.copy(alpha = 0.12f) else Color.Transparent
-            )
+            .height(72.dp)
+            .then(if (isToday) Modifier.hardShadow(2.dp) else Modifier)
+            .background(if (isToday) Palette.SurfaceHigh else Color.Transparent)
             .border(
-                if (isToday) 1.5.dp else 0.dp,
-                if (isToday) Palette.Amber.copy(alpha = 0.85f) else Color.Transparent,
-                RoundedCornerShape(12.dp)
+                if (isToday) 2.5.dp else 1.dp,
+                if (isToday) {
+                    Palette.SurfaceLine
+                } else {
+                    Palette.SurfaceLine.copy(alpha = if (inMonth) 0.22f else 0.08f)
+                }
             )
             .clickable { onClick() }
-            .padding(vertical = 5.dp, horizontal = 1.dp),
+            .padding(vertical = 4.dp, horizontal = 1.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -504,7 +529,7 @@ private fun DayCell(
             ),
             color = when {
                 isToday -> Palette.Amber
-                !inMonth -> Palette.TextFaint.copy(alpha = 0.4f)
+                !inMonth -> Palette.TextFaint.copy(alpha = 0.45f)
                 else -> Palette.TextPrimary
             }
         )
@@ -513,9 +538,12 @@ private fun DayCell(
 
         Box(
             Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .background(accent.copy(alpha = 0.18f * fade))
-                .padding(horizontal = 5.dp, vertical = 2.dp)
+                .background(chipBg)
+                .border(
+                    1.2.dp,
+                    Palette.SurfaceLine.copy(alpha = if (inMonth) 0.9f else 0.25f)
+                )
+                .padding(horizontal = 4.dp, vertical = 1.dp)
         ) {
             Text(
                 text = label,
@@ -523,7 +551,8 @@ private fun DayCell(
                 lineHeight = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = if (inMonth) accent else accent.copy(alpha = 0.55f)
+                color = chipFg,
+                fontWeight = FontWeight.SemiBold
             )
         }
     }
@@ -549,7 +578,7 @@ private fun DayEditor(
     ) {
         Text(
             text = "${date.monthValue} 月 ${date.dayOfMonth} 日 · 周${weekdayLabel(date)}",
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
             color = Palette.TextPrimary
         )
         Spacer(Modifier.height(4.dp))
@@ -559,8 +588,8 @@ private fun DayEditor(
                 ResolvedDay.Source.ROTATION -> "当前跟随轮班规则"
                 else -> "尚未安排"
             },
-            fontSize = 12.sp,
-            color = Palette.TextFaint
+            style = MaterialTheme.typography.bodySmall,
+            color = Palette.TextSecondary
         )
         Spacer(Modifier.height(16.dp))
 
@@ -569,7 +598,7 @@ private fun DayEditor(
                 title = s.name,
                 subtitle = "${clockOfMinutes(s.startMin)} → " +
                     "${if (s.crossesMidnight) "次日 " else ""}${clockOfMinutes(s.endMin)}  · ${s.workMode.label}",
-                color = Color(s.color),
+                color = shiftColor(s.color),
                 selected = resolved != null &&
                     resolved.source == ResolvedDay.Source.OVERRIDE &&
                     resolved.shift?.id == s.id,
@@ -588,16 +617,21 @@ private fun DayEditor(
         )
 
         if (resolved?.source == ResolvedDay.Source.OVERRIDE) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "恢复为跟随轮班规则",
-                fontSize = 13.sp,
-                color = Palette.Amber,
+            Spacer(Modifier.height(12.dp))
+            Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
+                    .hardShadow(3.dp)
+                    .background(Palette.Amber)
+                    .border(2.dp, Palette.SurfaceLine)
                     .clickable { onFollowRotation() }
-                    .padding(vertical = 10.dp, horizontal = 4.dp)
-            )
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    "恢复为跟随轮班规则",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Palette.OnAccent
+                )
+            }
         }
     }
 }
@@ -614,25 +648,26 @@ private fun PickerRow(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 3.dp)
-            .clip(RoundedCornerShape(13.dp))
+            .then(if (selected) Modifier.hardShadow(2.5.dp) else Modifier)
             .background(if (selected) Palette.SurfaceHigh else Color.Transparent)
+            .border(1.5.dp, Palette.SurfaceLine.copy(alpha = if (selected) 1f else 0.35f))
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             Modifier
-                .size(9.dp)
-                .clip(CircleShape)
+                .size(18.dp)
                 .background(color)
+                .border(1.5.dp, Palette.SurfaceLine)
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 14.sp, color = Palette.TextPrimary)
-            Text(subtitle, fontSize = 11.sp, color = Palette.TextFaint)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.TextPrimary)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
         }
         if (selected) {
-            Text("✓", fontSize = 14.sp, color = Palette.Amber)
+            Text("✓", fontSize = 18.sp, color = Palette.Amber, fontWeight = FontWeight.Bold)
         }
     }
 }

@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,8 +47,8 @@ import com.lcs.shiftbell.ui.theme.MonoStyle
 import com.lcs.shiftbell.ui.theme.Palette
 
 private val PRESET_COLORS = listOf(
-    0xFFE8A33D, 0xFF4FB08A, 0xFF5B87C7, 0xFFC4694F,
-    0xFF9C7BD1, 0xFF4FA8B0, 0xFFC9A227, 0xFF7A8890
+    0xFFD8202A, 0xFF1F4ED8, 0xFFF5A300, 0xFF88C0D0,
+    0xFF2E7D5B, 0xFF7A4EAB, 0xFF9B5B32, 0xFF1B150D
 ).map { it.toInt() }
 
 private val LEAD_OPTIONS = listOf(0, 10, 15, 30, 60)
@@ -116,17 +117,23 @@ fun ShiftEditor(
                 onValueChange = { name = it.take(8) },
                 label = { Text("名称", fontSize = 12.sp) },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(0.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Palette.Amber,
-                    unfocusedBorderColor = Palette.SurfaceLine,
+                    unfocusedBorderColor = Color.Transparent,
                     focusedTextColor = Palette.TextPrimary,
                     unfocusedTextColor = Palette.TextPrimary,
                     focusedLabelColor = Palette.Amber,
                     unfocusedLabelColor = Palette.TextFaint,
-                    cursorColor = Palette.Amber
+                    cursorColor = Palette.Amber,
+                    focusedContainerColor = Palette.Surface,
+                    unfocusedContainerColor = Palette.Surface
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .hardShadow(3.dp)
+                    .background(Palette.Surface)
+                    .border(2.dp, Palette.SurfaceLine)
             )
 
             Spacer(Modifier.height(18.dp))
@@ -134,18 +141,25 @@ fun ShiftEditor(
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 PRESET_COLORS.forEach { c ->
+                    val swatch = Color(c)
                     Box(
                         Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(Color(c))
-                            .border(
-                                if (color == c) 2.dp else 0.dp,
-                                if (color == c) Palette.TextPrimary else Color.Transparent,
-                                CircleShape
+                            .size(34.dp)
+                            .then(if (color == c) Modifier.hardShadow(2.dp) else Modifier)
+                            .background(swatch)
+                            .border(if (color == c) 3.dp else 2.dp, Palette.SurfaceLine)
+                            .clickable { color = c },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (color == c) {
+                            Text(
+                                "✓",
+                                color = if (swatch.luminance() > 0.55f) Palette.TextPrimary else Palette.OnAccent,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
                             )
-                            .clickable { color = c }
-                    )
+                        }
+                    }
                 }
             }
 
@@ -197,10 +211,12 @@ fun ShiftEditor(
                     checked = dnd,
                     onCheckedChange = { dnd = it },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Palette.Ink,
+                        checkedThumbColor = Palette.OnAccent,
                         checkedTrackColor = Palette.Jade,
                         uncheckedThumbColor = Palette.TextFaint,
-                        uncheckedTrackColor = Palette.SurfaceHigh
+                        uncheckedTrackColor = Palette.SurfaceHigh,
+                        checkedBorderColor = Palette.SurfaceLine,
+                        uncheckedBorderColor = Palette.SurfaceLine
                     )
                 )
             }
@@ -285,8 +301,9 @@ fun ShiftEditor(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .hardShadow(3.dp)
                     .background(Palette.SurfaceHigh)
+                    .border(2.dp, Palette.SurfaceLine)
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Row(
@@ -339,14 +356,15 @@ fun ShiftEditor(
                 .padding(horizontal = 20.dp)
                 .padding(top = 10.dp, bottom = 14.dp)
         ) {
-            HorizontalDivider(color = Palette.SurfaceLine, thickness = 1.dp)
+            HorizontalDivider(color = Palette.SurfaceLine, thickness = 2.dp)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
+                        .hardShadow(4.dp)
                         .background(Palette.Amber)
+                        .border(2.5.dp, Palette.SurfaceLine)
                         .clickable {
                             onSave(
                                 original.copy(
@@ -367,15 +385,16 @@ fun ShiftEditor(
                     Text(
                         "保存",
                         style = MaterialTheme.typography.labelLarge,
-                        color = Palette.Ink
+                        color = Palette.OnAccent
                     )
                 }
 
                 if (onDelete != null) {
                     Box(
                         Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .border(1.dp, Palette.Rust.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+                            .hardShadow(4.dp)
+                            .background(Palette.Surface)
+                            .border(2.5.dp, Palette.SurfaceLine)
                             .clickable { onDelete() }
                             .padding(horizontal = 22.dp, vertical = 15.dp),
                         contentAlignment = Alignment.Center
